@@ -41,5 +41,13 @@ final class DataFieldTest extends Kase
 	{
 		$attributes = Field::buildNumericOptions('unsigned', true, 'tinyint');
 		$this->assertTrue(str_contains($attributes, 'data-min-value="0"'));
+
+		$displayWidth = Field::buildNumericOptions('int(11)', true, 'int');
+		$this->assertTrue(str_contains($displayWidth, 'data-min-value="-2147483648"') === true);
+		$this->assertTrue(str_contains($displayWidth, 'data-double-precision-whole') === false);
+
+		$decimal = Field::buildNumericOptions('decimal(10,2)', false, 'int');
+		$this->assertTrue(str_contains($decimal, 'data-double-precision-whole="10"') === true);
+		$this->assertTrue(str_contains($decimal, 'data-double-precision-decimal="2"') === true);
 	}
 }

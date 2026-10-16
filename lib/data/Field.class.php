@@ -253,9 +253,9 @@ class Field extends Struct
 	{
 		$optionParts = [];
 
-		if(preg_match('/(\(.*\))/', $input, $precMatch)) {
-			list($whole, $decimal) = explode(',', substr($precMatch[1], 1, -1));
-			$optionParts[] = 'data-double-precision-whole="'.(string)$whole.'" data-double-precision-decimal="'.(string)$decimal.'"';
+		if(preg_match('/\(([^)]*)\)/', $input, $precMatch) && str_contains($precMatch[1], ',')) {
+			$parts = explode(',', $precMatch[1], 2);
+			$optionParts[] = 'data-double-precision-whole="'.(string)$parts[0].'" data-double-precision-decimal="'.(string)$parts[1].'"';
 		}
 
 		$signed    = 'data-is-numeric-signed="true"';
