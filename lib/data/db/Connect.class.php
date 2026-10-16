@@ -19,41 +19,19 @@
 
 namespace BoomStick\Lib\Data\Db;
 
-use \BoomStick\Lib\Debug as D;
-use \PDO;
-
-use BoomStick\Lib\Data\Field;
-
-
-
-class Connect
+abstract class Connect
 {
 	public $pdo;
 
-	public function __construct($dsn, $username, $password)
-	{
-		$options = [
-			 PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION
-			,PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
-			,PDO::ATTR_EMULATE_PREPARES   => false
-			,PDO::ATTR_PERSISTENT         => true
-			,PDO::MYSQL_ATTR_INIT_COMMAND => 'SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci'
-		];
-		$this->pdo = new PDO($dsn, $username, $password, $options);
-	}
-
-	public function initTable()
-	{
-		return new Table($this);
-	}
+	abstract public function initTable();
 
 	public function initLyst($tableConfig=null)
 	{
 		return new Lyst(conn:$this, tableConfig:$tableConfig);
 	}
 
-	public function initRow($tableConfig=null)
+	public function initRow($tableConfig=null, $fieldSet=[])
 	{
-		return new Row(conn:$this, tableConfig:$tableConfig);
+		return new Row(conn:$this, tableConfig:$tableConfig, fieldSet:$fieldSet);
 	}
 }

@@ -34,10 +34,15 @@ class FieldOverride extends Struct
 	private $hidden;
 	private $ignore;
 	private $required;
+	private $emptyOption;
+	private $requiredIf;
 	private $tooltip;
+	private $tabIndex;
 
 	private $sqlOnInsert;
 	private $sqlOnUpdate;
+	private $sqlSkipInsert;
+	private $sqlSkipUpdate;
 
 	private $preSaveFunc;
 	private $onNewFunc;
@@ -135,7 +140,7 @@ class FieldOverride extends Struct
 	}
 	public function sqlSkipUpdate($value)
 	{
-		$this->sqlSkipUpdate = $sql;
+		$this->sqlSkipUpdate = $value;
 		if(!in_array('sqlSkipUpdate', $this->overridden)) {
 			$this->overridden[] = 'sqlSkipUpdate';
 		}
@@ -222,6 +227,37 @@ class FieldOverride extends Struct
 		$this->required = $required;
 		if(!in_array('required', $this->overridden)) {
 			$this->overridden[] = 'required';
+		}
+		return $this;
+	}
+
+	public function emptyOption($emptyOption)
+	{
+		$this->emptyOption = $emptyOption;
+		if(!in_array('emptyOption', $this->overridden)) {
+			$this->overridden[] = 'emptyOption';
+		}
+		return $this;
+	}
+
+	public function requiredIf($otherField, $value=null, $contains=null)
+	{
+		$this->requiredIf = (object)[
+			 'otherField' => $otherField
+			,'value'      => $value
+			,'contains'   => $contains
+		];
+		if(!in_array('requiredIf', $this->overridden)) {
+			$this->overridden[] = 'requiredIf';
+		}
+		return $this;
+	}
+
+	public function tabIndex($index)
+	{
+		$this->tabIndex = (int)$index;
+		if(!in_array('tabIndex', $this->overridden)) {
+			$this->overridden[] = 'tabIndex';
 		}
 		return $this;
 	}

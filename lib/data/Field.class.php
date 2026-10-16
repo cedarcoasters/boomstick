@@ -35,7 +35,10 @@ class Field extends Struct
 	private $hidden        = false;
 	private $ignore        = false;
 	private $required      = false;
+	private $emptyOption   = true;
+	private $requiredIf    = null;
 	private $tooltip       = null;
+	private $tabIndex      = null;
 
 	private $sqlOnInsert   = null;
 	private $sqlOnUpdate   = null;

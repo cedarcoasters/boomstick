@@ -22,13 +22,14 @@ namespace BoomStick\Lib\Data;
 use \BoomStick\Lib\Debug as D;
 use \BoomStick\Lib\Struct;
 use \BoomStick\Lib\Data\Db\Connect;
+use \BoomStick\Lib\Data\Db\ConnectMySQL;
 
 abstract class Manager extends Struct
 {
 	protected $conn;
 	protected $table;
 
-	public static function new(): self
+	public static function new(): static
 	{
 		return new static();
 	}
@@ -44,17 +45,39 @@ abstract class Manager extends Struct
 		return $this; //->initRow()->fromTable($table);
 	}
 
-	public function row()
+	public function quote($value)
+	{
+		$quoted = $this->conn->pdo->quote($value);
+		return strtolower(preg_replace(['/^\'/', '/\'$/'], '', (string)$quoted));
+	}
+
+	public function getFields()
 	{
 		if(empty($this->table)) {
 			$message = 'You are executing '.__CLASS__.'::'.__FUNCTION__.' before establishing the table name to pull the row from.';
 			throw new \LogicException($message);
 		}
 
-		$tableConfig = (method_exists($this, 'CONFIG_'.$this->table))
-			? $this->{'CONFIG_'.$this->table}()
-			: null;
-		return $this->conn->initRow($tableConfig)->fromTable($this->table);
+		return $this->conn->initTable()->desc($this->table);
+	}
+
+	public function row($fieldSet=[], $tabIndexStart=1)
+	{
+		if(empty($this->table)) {
+			$message = 'You are executing '.__CLASS__.'::'.__FUNCTION__.' before establishing the table name to pull the row from.';
+			throw new \LogicException($message);
+		}
+
+		$tableConfig = null;
+		$configMethod = 'CONFIG_'.$this->table;
+		if(method_exists($this, $configMethod)) {
+			$method = new \ReflectionMethod($this, $configMethod);
+			$tableConfig = ($method->getNumberOfParameters() >= 1)
+				? $this->{$configMethod}($tabIndexStart)
+				: $this->{$configMethod}();
+		}
+
+		return $this->conn->initRow(tableConfig:$tableConfig, fieldSet:$fieldSet)->fromTable($this->table);
 	}
 
 	public function lyst()
@@ -91,9 +114,14 @@ abstract class Manager extends Struct
 	}
 
 
-	public function __construct()
+	public function __construct(?Connect $conn=null)
 	{
-		$this->conn = new Connect(
+		if($conn !== null) {
+			$this->conn = $conn;
+			return;
+		}
+
+		$this->conn = new ConnectMySQL(
 			 dsn:'mysql:host=db;port=3306;dbname=blaze_press_site;charset=utf8mb4'
 			,username:'coaster_link'
 			,password:'7000b2272d24c3d1e81545accd21f93d'

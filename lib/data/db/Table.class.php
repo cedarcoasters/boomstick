@@ -19,17 +19,11 @@
 
 namespace BoomStick\Lib\Data\Db;
 
-use \BoomStick\Lib\Debug as D;
-use \PDO;
-
 use BoomStick\Lib\Data\Field;
-use BoomStick\Lib\Data\Db\Connect;
 
-
-
-class Table
+abstract class Table
 {
-	private $conn;
+	protected $conn;
 
 
 	public function __construct(Connect $conn)
@@ -53,44 +47,22 @@ class Table
 		return $identifier;
 	}
 
+	abstract public function desc(string $table, array $fieldSet=[], bool $print=false);
 
-	public function desc(string $table, array $fields=[], bool $print=false)
+	protected function makeField(string $name, string $type, $default, bool $immutable, bool $hidden)
 	{
-		$table = self::validateIdentifier($table);
-		$stmt = $this->conn->pdo->prepare('DESC `'.$table.'`');
-		$stmt->execute();
-		$rows = $stmt->fetchAll();
-		// D::printre($rows);
-		$desc = [];
-		foreach($rows as $row) {
+		$field = new Field($type);
+		$field->name      = $name;
+		$field->label     = ucwords(implode(' ', explode('_', $name)));
+		$field->default   = $default;
+		$field->immutable = $immutable;
+		$field->hidden    = $hidden;
+		$field->ignore    = false;
+		return $field;
+	}
 
-			if(count($fields) > 0 && !in_array($row['Field'], $fields)) {
-				continue;
-			}
-
-			$immutable = false;
-			if(
-				$row['Type'] == 'timestamp' && preg_match('/^default_generated\son\supdate/', strtolower($row['Extra']))
-			) {
-				$immutable = true;
-			}
-
-			$hidden = false;
-			if($row['Key'] === 'PRI') {
-				$hidden = true;
-			}
-
-			$field = new Field($row['Type']);
-			$field->name       = $row['Field'];
-			$field->label      = ucwords(implode(' ', explode('_', $row['Field'])));
-			$field->default    = $row['Default'];
-			$field->immutable  = $immutable;
-			$field->hidden     = $hidden;
-			$field->ignore     = false;
-
-			$desc[$field->name] = $field;
-		}
-
+	protected function finishDesc(array $desc, bool $print)
+	{
 		if($print === true) {
 			header('Content-Type: application/json');
 			echo json_encode($desc);
@@ -98,7 +70,4 @@ class Table
 		}
 		return $desc;
 	}
-
-
-
 }
