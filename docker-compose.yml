@@ -14,7 +14,7 @@ services:
       context: .
       dockerfile: docker-config/nginx/Dockerfile
     ports:
-      - "8000:80"  # Access at http://localhost:8000
+      - "8001:80"  # Access at http://localhost:8000
     volumes:
       - .:/var/www/html  # Sync files
       - ./docker-config/nginx/nginx.conf:/etc/nginx/nginx.conf  # Mount config
