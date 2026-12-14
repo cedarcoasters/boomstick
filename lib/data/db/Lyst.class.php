@@ -103,7 +103,7 @@ class Lyst
 			if(!is_array($params)) {
 				throw new \InvalidArgumentException(__CLASS__.'::'.__FUNCTION__.' - where parameters must be an array.');
 			}
-			$whereSQL[] = $sql;
+			$whereSQL[] = Table::validateSqlFragment($sql);
 			$sqlParams += $params;
 		}
 
@@ -118,7 +118,8 @@ class Lyst
 			$totalRecords = (int)$stmt->fetchColumn();
 		}
 		catch(\PDOException $e) {
-			throw new \RuntimeException('Database error: '.$e->getMessage());
+			error_log($e->getMessage());
+			throw new \RuntimeException('Database error');
 		}
 
 		if($totalRecords <= 0 && $valuesOnly === true) {
@@ -164,7 +165,8 @@ class Lyst
 			$rowsRaw = $stmt->fetchAll(PDO::FETCH_ASSOC);
 		}
 		catch(\PDOException $e) {
-			throw new \RuntimeException('Database error: '.$e->getMessage());
+			error_log($e->getMessage());
+			throw new \RuntimeException('Database error');
 		}
 
 		if($valuesOnly === true) {

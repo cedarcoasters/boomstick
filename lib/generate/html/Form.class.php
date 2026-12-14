@@ -88,6 +88,16 @@ class Form
 				);
 			}
 
+			if(strtoupper((string)$this->method) === 'POST') {
+				$csrfToken = G::$request->{'csrf-token'};
+				if(G::$session === null || !is_string($csrfToken) || true !== G::$session->validateCSRFToken($csrfToken)) {
+					throw new \Exception(
+						__CLASS__.'::'.__FUNCTION__.' - The form key submitted does not match the form'
+						.' key on file for form ['.$this->name.']'
+					);
+				}
+			}
+
 			if(   in_array($this->security, array(self::SINGLE_USE_ONLY, self::SECURE))
 			   && true !== self::verifyFormKey(G::$request->__blaze_form_key))
 			{
@@ -148,7 +158,7 @@ class Form
 	private function verifyFormHash($hash)
 	{
 		$formHashes = G::$session->formHashes;
-		if(isset($formHashes[$this->name]) && $hash === $formHashes[$this->name]) {
+		if(isset($formHashes[$this->name]) && is_string($hash) && is_string($formHashes[$this->name]) && hash_equals($formHashes[$this->name], $hash)) {
 			unset($formHashes[$this->name]);
 			return true;
 		}
@@ -194,9 +204,13 @@ class Form
 	 */
 	private function verifyFormKey($formKey)
 	{
+		if(!is_string($formKey)) {
+			return false;
+		}
+
 		$formKeys = G::$session->formKeys;
 
-		if(isset($formKeys[$this->name]) && hash_equals($formKeys[$this->name], $formKey)) {
+		if(isset($formKeys[$this->name]) && is_string($formKeys[$this->name]) && hash_equals($formKeys[$this->name], $formKey)) {
 			unset($formKeys[$this->name]);
 			G::$session->formKeys = $formKeys;
 			G::$session->save();
@@ -347,6 +361,13 @@ class Form
 			$this->action = G::$request->getRequestedPath();
 		}
 
+		$method = (in_array(strtolower((string)$this->method), array('get', 'post'))) ? strtolower((string)$this->method) : 'post';
+		if($method === 'post' && !G::$session) {
+			throw new \Exception(
+				__CLASS__.'::'.__FUNCTION__.' - A session is required to render form ['.$this->name.']'
+			);
+		}
+
 		self::updateFormHash($this->name);
 
 		$s = array();
@@ -355,10 +376,10 @@ class Form
 		$s[] = urlencode((string)$this->name);
 		$s[] = '"';
 		$s[] = ' action="';
-		$s[] = $this->action;
+		$s[] = htmlspecialchars((string)$this->action, ENT_QUOTES, 'UTF-8');
 		$s[] = '"';
 		$s[] = ' method="';
-		$s[] = (in_array(strtolower($this->method), array('get', 'post'))) ? strtolower($this->method) : 'post';
+		$s[] = $method;
 		$s[] = '"';
 
 		switch($this->enctype) {
@@ -381,7 +402,7 @@ class Form
 		$s[] = (!empty($attr)) ? ' '.self::sanitizeAttributes($attr) : '';
 		$s[] = '>';
 		$s[] = '<input type="hidden" name="__form_name__" value="';
-		$s[] = $this->name;
+		$s[] = htmlspecialchars((string)$this->name, ENT_QUOTES, 'UTF-8');
 		$s[] = '">'."\n";
 		if(G::$session) {
 			$s[] = '<input type="hidden" name="csrf-token" value="';
@@ -434,6 +455,9 @@ class Form
 		if (empty($attr)) {
 			return '';
 		}
+		if (is_string($attr) && (strpos($attr, '<') !== false || strpos($attr, '>') !== false)) {
+			return '';
+		}
 		
 		// Remove event handler attributes (onclick, onerror, onload, etc.)
 		$attr = preg_replace('/\bon\w+\s*=\s*["\'][^"\']*["\']/i', '', $attr);
@@ -454,9 +478,14 @@ class Form
 	 */
 	private function input($name, $type, $id=null, $disabled=false)
 	{
+		$allowed = array('hidden', 'text', 'email', 'password', 'checkbox', 'radio', 'range', 'submit');
+		if(!in_array($type, $allowed, true)) {
+			throw new \InvalidArgumentException(__CLASS__.'::'.__FUNCTION__.' - The input type is not allowed');
+		}
+
 		self::updateFormHash($name);
 		$s = array();
-		$s[] = '<input type="'.$type.'"';
+		$s[] = '<input type="'.htmlspecialchars($type, ENT_QUOTES, 'UTF-8').'"';
 		$s[] = ' name="'.urlencode((string)$this->name).'['.urlencode((string)$name).']"';
 
 		$id = (empty($id)) ? urlencode((string)$name) : urlencode((string)$id);

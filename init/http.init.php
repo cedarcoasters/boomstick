@@ -23,14 +23,14 @@ define('BSMODULE', BSROOT.'/module');
 
 require_once(BSROOT.'/lib/Struct.class.php');
 require_once(BSROOT.'/lib/Globals.class.php');
-require_once(BSROOT.'/lib/Request.class.php');
 
 use BoomStick\Lib\Globals as G;
 use BoomStick\Lib\Request;
 use BoomStick\Lib\Route;
 use BoomStick\Lib\Session;
 
-G::$debug = true;
+G::$debug = (getenv('BS_DEBUG') === '1');
+require_once(BSROOT.'/lib/Request.class.php');
 require_once(BSROOT.'/lib/Debug.class.php');
 use BoomStick\Lib\Debug as D;
 

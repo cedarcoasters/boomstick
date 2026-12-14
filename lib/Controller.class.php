@@ -94,23 +94,7 @@ abstract class Controller extends ControllerAPI
 			)));
 		}
 
-		foreach($this->cValues->variables as $this->cValues->key => $this->cValues->value) {
-			${$this->cValues->key} = $this->cValues->value;
-		}
-
-		if($returnContent === true) {
-			ob_start();
-		}
-
-		include($this->cValues->layout);
-
-		if($returnContent === true) {
-			$content = ob_get_contents();
-			ob_end_clean();
-			return $content;
-		}
-
-		return true;
+		return $this->includeWithVariables($this->cValues->layout, $returnContent);
 	}
 
 
@@ -264,22 +248,33 @@ abstract class Controller extends ControllerAPI
 		}
 
 
-		foreach($this->cValues->variables as $this->cValues->key => $this->cValues->value) {
-			${$this->cValues->key} = $this->cValues->value;
+		return $this->includeWithVariables($fileLoc, $returnContent);
+	}
+
+	private function includeWithVariables($fileLoc, $returnContent)
+	{
+		$variables = array();
+		foreach($this->cValues->variables as $key => $value) {
+			if(!is_string($key) || preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $key) !== 1) {
+				throw new \InvalidArgumentException(__CLASS__.'::'.__FUNCTION__.' - Invalid view variable name');
+			}
+			$variables[$key] = $value;
 		}
+
+		$render = function() use ($fileLoc, $variables) {
+			extract($variables, EXTR_SKIP);
+			include($fileLoc);
+		};
 
 		if($returnContent === true) {
 			ob_start();
-		}
-
-		include($fileLoc);
-
-		if($returnContent === true) {
+			$render();
 			$content = ob_get_contents();
 			ob_end_clean();
 			return $content;
 		}
 
+		$render();
 		return true;
 	}
 }

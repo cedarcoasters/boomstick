@@ -1,0 +1,5 @@
+.git
+aa
+grok
+**/node_modules
+docker-config/nginx/nginx.conf

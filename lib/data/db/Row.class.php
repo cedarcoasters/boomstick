@@ -101,6 +101,7 @@ class Row
 		if(!is_array($parameters)) {
 			throw new \InvalidArgumentException(__CLASS__.'::'.__FUNCTION__.' - parameters must be an array.');
 		}
+		$clause = Table::validateSqlFragment($clause);
 
 		$sql = 'SELECT * FROM `'.$safeTable.'` WHERE '.$clause;
 		$stmt = $this->conn->pdo->prepare($sql);
@@ -344,13 +345,18 @@ class Row
 				}
 
 				if(!empty($fieldObj->sqlOnInsert)) {
+					$fragment = Table::validateSqlFragment($fieldObj->sqlOnInsert);
 					if($sqlite) {
 						$columns[] = '`'.$safeField.'`';
-						$valuesSQL[] = $fieldObj->sqlOnInsert;
+						$valuesSQL[] = $fragment;
 					}
 					else {
-						$fieldsSQL[] = '`'.$safeField.'` = '.$fieldObj->sqlOnInsert;
+						$fieldsSQL[] = '`'.$safeField.'` = '.$fragment;
 					}
+					continue;
+				}
+
+				if($fieldObj->immutable === true || $fieldObj->ignore === true) {
 					continue;
 				}
 				elseif((string)$fieldObj->value == '') {
@@ -362,7 +368,7 @@ class Row
 					$valuesSQL[] = ':'.$field;
 				}
 				else {
-					$fieldsSQL[] = '`'.$safeField.'` = :'.$field;
+					$fieldsSQL[] = '`'.$safeField.'` = ?';
 				}
 				$bindFields[] = $field;
 			}
@@ -372,15 +378,20 @@ class Row
 			}
 			else {
 				$sql = 'INSERT INTO `'.$safeTable.'` SET '.implode(', ', $fieldsSQL);
-				$this->conn->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-				$this->conn->pdo->setAttribute(PDO::ATTR_EMULATE_PREPARES, true);
 			}
 
 			$stmt = $this->conn->pdo->prepare($sql);
 
+			$position = 1;
 			foreach($bindFields as $fieldName) {
 				$value = $this->fields[$fieldName]->value;
-				$stmt->bindValue(':'.$fieldName, $value);
+				if($sqlite) {
+					$stmt->bindValue(':'.$fieldName, $value);
+				}
+				else {
+					$stmt->bindValue($position, $value);
+					$position++;
+				}
 				$fieldsUpdated[$fieldName] = $value;
 			}
 
@@ -389,9 +400,10 @@ class Row
 			$newId = $this->conn->pdo->lastInsertId();
 		}
 		catch(\PDOException $e) {
+			error_log($e->getMessage());
 			return [
 				 'status' => 'error'
-				,'message' => $e->getMessage()
+				,'message' => 'The data submitted is invalid.'
 				,'fields_updated'    => []
 				,'fields_with_error' => []
 			];
@@ -414,7 +426,7 @@ class Row
 		$prepared      = [];
 
 		foreach($this->fields as $fieldName => $fieldObj) {
-			if(in_array($fieldName, ['id', 'time_created', 'time_modified']) || $fieldObj->sqlSkipUpdate === true) {
+			if(in_array($fieldName, ['id', 'time_created', 'time_modified']) || $fieldObj->sqlSkipUpdate === true || $fieldObj->immutable === true || $fieldObj->ignore === true) {
 				continue;
 			}
 
@@ -470,7 +482,8 @@ class Row
 				$fieldsUpdated[$fieldName] = $fieldValue;
 			}
 			catch(\PDOException $e) {
-				$fieldsError[$fieldName] = ['message' => 'The data submitted is invalid.', 'system_message' => $e->getMessage(), 'dataSent' => $prepared[$fieldName]];
+				error_log($e->getMessage());
+				$fieldsError[$fieldName] = ['message' => 'The data submitted is invalid.', 'dataSent' => $prepared[$fieldName]];
 				$status = 'error';
 			}
 			catch(\Exception $e) {

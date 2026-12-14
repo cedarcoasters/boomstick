@@ -103,7 +103,12 @@ if(in_array(O::$moduleType, ['nodejs', 'composer']) && empty(O::$entryPointModul
 	G::$cli->error($message);
 	exit;
 }
-elseif(in_array(O::$moduleType, ['nodejs', 'composer']) && !empty(O::$entryPointModule) && !file_exists(BSMODULE.'/entry-'.O::$entryPointModule)) {
+elseif(in_array(O::$moduleType, ['nodejs', 'composer']) && !preg_match('/^[a-z][a-z0-9\-]+$/', (string)O::$entryPointModule)) {
+	$message = 'ERROR: The entry point module ['.O::$entryPointModule.'] is invalid.  Only the following characters are allowed: a-z, 0-9, -';
+	G::$cli->error($message);
+	exit;
+}
+elseif(in_array(O::$moduleType, ['nodejs', 'composer']) && !file_exists(BSMODULE.'/entry-'.O::$entryPointModule)) {
 	$message = 'ERROR: The entry point module ['.BSMODULE.'/'.O::$entryPointModule.'] is invalid.  Please verify that you have installed this module first.';
 	G::$cli->error($message);
 	exit;
@@ -134,7 +139,7 @@ function copyDir($originDir, $destinationDir)
 		$destinationFile = $destinationDir.'/'.preg_replace('/(__namespace__)/', O::$moduleNamespace, $file);
 		if(is_dir($sourceFile)) {
 			Message::send('MSG: Creating module directory ['.$destinationFile.']: ', Message::LEVEL_1, Message::NO_NEW_LINE, 'white');
-			mkdir($destinationFile);
+			mkdir($destinationFile, 0755);
 			Message::send('SUCCESS', Message::LEVEL_1, Message::ADD_NEW_LINE, 'green');
 
 			copyDir($sourceFile, $destinationFile);
@@ -160,7 +165,7 @@ try {
 		? BSMODULE.'/'.O::$moduleType.'-'.O::$moduleName
 		: BSMODULE.'/'.O::$moduleType;
 	Message::send('MSG: Creating module directory ['.$moduleDir.']: ', Message::LEVEL_1, Message::NO_NEW_LINE);
-	mkdir($moduleDir, 0777, true);
+	mkdir($moduleDir, 0755, true);
 	Message::send('SUCCESS', Message::LEVEL_1, Message::ADD_NEW_LINE, 'green');
 
 	copyDir($moduleTemplateDir, $moduleDir);

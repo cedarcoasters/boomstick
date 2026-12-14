@@ -123,6 +123,27 @@ final class DataLystTest extends Kase
 		});
 	}
 
+	public function testWhereFragmentRules()
+	{
+		$this->withRows(function($conn, $table) {
+			$lyst = $conn->initLyst()->fromTable($table);
+			$matched = $lyst->page(1, 10, [], [
+				'name = :name' => [':name' => 'Alpha']
+			]);
+			$this->assertValueEquals(1, $matched->row_count);
+			$this->assertValueEquals('Alpha', $matched->table_data[0]['name']);
+
+			$caught = false;
+			try {
+				$lyst->page(1, 10, [], ['name = :name;' => [':name' => 'Alpha']]);
+			}
+			catch(\InvalidArgumentException $e) {
+				$caught = true;
+			}
+			$this->assertTrue($caught);
+		});
+	}
+
 	public function testSQLitePage()
 	{
 		$path = sys_get_temp_dir().'/boomstick-kase-'.bin2hex(random_bytes(4)).'.sqlite';

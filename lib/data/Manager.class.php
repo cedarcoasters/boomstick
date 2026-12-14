@@ -45,6 +45,7 @@ abstract class Manager extends Struct
 		return $this; //->initRow()->fromTable($table);
 	}
 
+	/** Not SQL quoting. The result must not be concatenated into SQL. */
 	public function quote($value)
 	{
 		$quoted = $this->conn->pdo->quote($value);
@@ -121,11 +122,14 @@ abstract class Manager extends Struct
 			return;
 		}
 
-		$this->conn = new ConnectMySQL(
-			 dsn:'mysql:host=db;port=3306;dbname=blaze_press_site;charset=utf8mb4'
-			,username:'coaster_link'
-			,password:'7000b2272d24c3d1e81545accd21f93d'
-		);
+		$dsn = getenv('BS_DB_DSN');
+		$user = getenv('BS_DB_USER');
+		$password = getenv('BS_DB_PASSWORD');
+		if(!is_string($dsn) || $dsn === '' || !is_string($user) || $user === '' || !is_string($password) || $password === '') {
+			throw new \LogicException('Database connection is not configured.');
+		}
+
+		$this->conn = new ConnectMySQL($dsn, $user, $password);
 	}
 
 	public function makeConfigFields()

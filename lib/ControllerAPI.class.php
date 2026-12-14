@@ -67,19 +67,19 @@ abstract class ControllerAPI extends Struct
 	 */
 	protected function isValidRedirectDestination($destination)
 	{
-		// Allow relative URLs starting with /
-		if (preg_match('#^/[^/\\\\]#', $destination) || $destination === '/') {
+		if(!is_string($destination)) {
+			return false;
+		}
+		if($destination === '/') {
 			return true;
 		}
-
-		// Check if it's an absolute URL to the same host
-		$parsed = parse_url($destination);
-		if (isset($parsed['host'])) {
-			$currentHost = $_SERVER['HTTP_HOST'] ?? '';
-			return strcasecmp($parsed['host'], $currentHost) === 0;
+		if(preg_match('#^/[^/\\\\].*$#', $destination) !== 1) {
+			return false;
 		}
-
-		return false;
+		if(preg_match('/[\\\\@[:cntrl:][:space:]]/', $destination) === 1) {
+			return false;
+		}
+		return true;
 	}
 
 	protected function redirect($destination)
@@ -103,16 +103,36 @@ abstract class ControllerAPI extends Struct
 	}
 
 	/**
-	 * Redirect to an external URL (use with caution - validates URL format only)
+	 * Redirect to an external URL whose host is on $allowedHosts.
 	 */
-	protected function redirectExternal($destination)
+	protected function redirectExternal($destination, array $allowedHosts)
 	{
-		if (!filter_var($destination, FILTER_VALIDATE_URL)) {
-			throw new \InvalidArgumentException('Invalid URL format');
+		if(count($allowedHosts) === 0) {
+			throw new \InvalidArgumentException('Invalid redirect destination');
 		}
-		header('HTTP/1.1 302 Found');
-		header('Location: ' . $destination);
-		exit;
+		if(!is_string($destination) || filter_var($destination, FILTER_VALIDATE_URL) === false) {
+			throw new \InvalidArgumentException('Invalid redirect destination');
+		}
+		$parsed = parse_url($destination);
+		$scheme = (is_array($parsed) && isset($parsed['scheme'])) ? $parsed['scheme'] : '';
+		if(!is_string($scheme) || (strcasecmp($scheme, 'http') !== 0 && strcasecmp($scheme, 'https') !== 0)) {
+			throw new \InvalidArgumentException('Invalid redirect destination');
+		}
+		if(!is_array($parsed) || isset($parsed['user']) || isset($parsed['pass'])) {
+			throw new \InvalidArgumentException('Invalid redirect destination');
+		}
+		$host = $parsed['host'] ?? '';
+		if(!is_string($host) || $host === '') {
+			throw new \InvalidArgumentException('Invalid redirect destination');
+		}
+		foreach($allowedHosts as $allowedHost) {
+			if(is_string($allowedHost) && strcasecmp($allowedHost, $host) === 0) {
+				header('HTTP/1.1 302 Found');
+				header('Location: ' . $destination);
+				exit;
+			}
+		}
+		throw new \InvalidArgumentException('Invalid redirect destination');
 	}
 
 	public function renderJSON($output)

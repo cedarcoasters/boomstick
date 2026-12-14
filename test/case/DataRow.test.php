@@ -81,6 +81,44 @@ final class DataRowTest extends Kase
 		});
 	}
 
+	public function testByWhereFragmentRules()
+	{
+		$this->withTable(function($conn, $table) {
+			$this->insertRaw($conn, $table, 'Ada', 5, 'frag-1');
+			$row = $conn->initRow()->fromTable($table)->byWhere('name = :name', [':name' => 'Ada']);
+			$this->assertValueEquals('Ada', $row->valueFor('name'));
+
+			$caught = false;
+			try {
+				$conn->initRow()->fromTable($table)->byWhere('name = :name;', [':name' => 'Ada']);
+			}
+			catch(\InvalidArgumentException $e) {
+				$caught = true;
+			}
+			$this->assertTrue($caught);
+		});
+	}
+
+	public function testImmutableValueIsNotWritten()
+	{
+		$this->withTable(function($conn, $table) {
+			$id = $this->insertRaw($conn, $table, 'Ada', 1, 'imm-1');
+			$loaded = $conn->initRow()->fromTable($table)->byId($id);
+			$loaded->setImmutable(['name']);
+			$loaded->name = 'Changed';
+			$saved = $loaded->save();
+			$this->assertValueEquals('success', $saved['status']);
+			$this->assertValueEquals('Ada', $conn->initRow()->fromTable($table)->byId($id)->name->value);
+
+			$loaded = $conn->initRow()->fromTable($table)->byId($id);
+			$loaded->setImmutable(['name']);
+			$loaded->name = 'Forced';
+			$forced = $loaded->save(true);
+			$this->assertValueEquals('success', $forced['status']);
+			$this->assertValueEquals('Ada', $conn->initRow()->fromTable($table)->byId($id)->name->value);
+		});
+	}
+
 	public function testValidateFuncRunsWithoutPreSave()
 	{
 		$this->withTable(function($conn, $table) {

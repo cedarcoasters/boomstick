@@ -1,5 +1,5 @@
 tmp
-aa/
+/aa/
 module/*
 !module/README.md
 /docker-config/nginx/nginx.conf

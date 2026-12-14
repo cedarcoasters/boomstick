@@ -47,6 +47,20 @@ abstract class Table
 		return $identifier;
 	}
 
+	/**
+	 * Rejects an empty SQL fragment and statement or comment separators.
+	 */
+	public static function validateSqlFragment($fragment): string
+	{
+		if(!is_string($fragment) || $fragment === '') {
+			throw new \InvalidArgumentException(__CLASS__.'::'.__FUNCTION__.' - SQL fragment must be a non-empty string.');
+		}
+		if(preg_match('/;|--|\/\*|\*\/|#|\x00/', $fragment) === 1) {
+			throw new \InvalidArgumentException(__CLASS__.'::'.__FUNCTION__.' - SQL fragment is not allowed.');
+		}
+		return $fragment;
+	}
+
 	abstract public function desc(string $table, array $fieldSet=[], bool $print=false);
 
 	protected function makeField(string $name, string $type, $default, bool $immutable, bool $hidden)

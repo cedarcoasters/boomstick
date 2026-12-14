@@ -34,14 +34,15 @@ class LocalPHP
 
 	public function __construct($name, $lifetime)
 	{
-		$domain = preg_replace('/\:[0-9]*$/', '', $_SERVER['HTTP_HOST']);
-		$isSecure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') 
+		$isSecure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
 			|| (isset($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == 443);
-		
+
+		ini_set('session.use_strict_mode', '1');
+		ini_set('session.use_only_cookies', '1');
+
 		session_set_cookie_params([
 			 'lifetime' => $lifetime
- 			,'path' => '/'
-			,'domain' => $domain
+			,'path' => '/'
 			,'httponly' => true
 			,'secure' => $isSecure
 			,'samesite' => 'Lax'
@@ -85,7 +86,7 @@ class LocalPHP
 
 	public function URLToken()
 	{
-		return session_name().'='.session_id();
+		throw new \LogicException(__CLASS__.'::'.__FUNCTION__.' - The session id is not available.');
 	}
 
 	public function CSRFToken()
@@ -98,7 +99,7 @@ class LocalPHP
 
 	public function validateCSRFToken($token)
 	{
-		if (!isset($_SESSION['_csrf_token'])) {
+		if(!is_string($token) || !isset($_SESSION['_csrf_token']) || !is_string($_SESSION['_csrf_token'])) {
 			return false;
 		}
 		return hash_equals($_SESSION['_csrf_token'], $token);

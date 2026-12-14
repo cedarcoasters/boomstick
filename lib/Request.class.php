@@ -22,7 +22,7 @@ class Request
 
 	public function __isset($name)
 	{
-		if (!isset(this->parameters[$name])) {
+		if (!isset($this->parameters[$name])) {
 			return false;
 		}
 		return true;
@@ -36,7 +36,7 @@ class Request
 			$protocol = strtolower($_SERVER["REQUEST_SCHEME"]);
 		}
 		elseif(isset($_SERVER["SERVER_PROTOCOL"]) && !empty($_SERVER["SERVER_PROTOCOL"])) {
-			$protocol = (preg_match("/https/i", _SERVER["SERVER_PROTOCOL"])) ? "https" : "http";
+			$protocol = (preg_match("/https/i", $_SERVER["SERVER_PROTOCOL"])) ? "https" : "http";
 		}
 
 		return $protocol;
@@ -102,7 +102,7 @@ class Request
 
 	public function getPOST()
 	{
-		if($_SERVER["HTTP_CONTENT_TYPE"] === "application/json") {
+		if(isset($_SERVER['CONTENT_TYPE']) && is_string($_SERVER['CONTENT_TYPE']) && str_starts_with($_SERVER['CONTENT_TYPE'], 'application/json')) {
 			return $this->getJSON();
 		}
 		else {
@@ -112,13 +112,18 @@ class Request
 
 	public function getJSON()
 	{
-		return json_decode(file_get_contents("php://input"));
+		return json_decode(file_get_contents("php://input"), false, 32);
 	}
 
 	public function refererRoute()
 	{
-		return (isset($_SERVER["HTTP_REFERER"]))
-			? parse_url($_SERVER["HTTP_REFERER"])["path"]
-			: null;
+		if(!isset($_SERVER["HTTP_REFERER"])) {
+			return null;
+		}
+		$parts = parse_url($_SERVER["HTTP_REFERER"]);
+		if(!is_array($parts) || !isset($parts["path"])) {
+			return null;
+		}
+		return $parts["path"];
 	}
 }

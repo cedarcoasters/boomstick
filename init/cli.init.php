@@ -10,7 +10,7 @@ require_once(BSLIB.'/Globals.class.php');
 
 
 use BoomStick\Lib\Globals as G;
-G::$debug = true;
+G::$debug = (getenv('BS_DEBUG') === '1');
 // require_once(BSLIB.'/Debug.class.php');
 // use BoomStick\Lib\Debug as D;
 

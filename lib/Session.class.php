@@ -17,7 +17,6 @@
  * @link          http://blazePHP.com
  */
 namespace Boomstick\Lib;
-use Boomstick\Lib\Globals as G;
 use Boomstick\Lib\Debug as D;
 
 /**
@@ -41,14 +40,15 @@ class Session extends Struct
 
 	public function __construct($name='__boomstick_sid__', $type='local', $lifetime=(10 * 365 * 8640)/* 10 years */)
 	{
-		$type = (isset(G::$env->sessionType)) ? G::$env->sessionType : null;
-
 		switch($type) {
 
 			case 'local':
-			default;
+			case null:
 				$this->session = new \BoomStick\Lib\Session\LocalPHP($name, $lifetime);
 				break;
+
+			default:
+				throw new \InvalidArgumentException(__CLASS__.'::'.__FUNCTION__.' - The session type is not supported.');
 		}
 
 		if($this->session->status() != self::STATUS_ACTIVE) {
@@ -81,7 +81,7 @@ class Session extends Struct
 
 	public function URLToken()
 	{
-		return $this->session->URLToken();
+		throw new \LogicException(__CLASS__.'::'.__FUNCTION__.' - The session id is not available.');
 	}
 
 	public function CSRFToken()

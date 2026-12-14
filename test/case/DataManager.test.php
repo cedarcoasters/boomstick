@@ -117,6 +117,49 @@ final class DataManagerTest extends Kase
 		}
 	}
 
+	public function testEmptyEnvironmentDoesNotConnect()
+	{
+		$names = array('BS_DB_DSN', 'BS_DB_USER', 'BS_DB_PASSWORD');
+		$saved = array();
+		foreach($names as $name) {
+			$saved[$name] = getenv($name);
+		}
+		try {
+			foreach(array(false, '') as $empty) {
+				foreach($names as $name) {
+					if($empty === false) {
+						putenv($name);
+					}
+					else {
+						putenv($name.'=');
+					}
+				}
+				$caught = false;
+				$message = '';
+				try {
+					new DataManagerPlain();
+				}
+				catch(\LogicException $e) {
+					$caught = true;
+					$message = $e->getMessage();
+				}
+				$this->assertTrue($caught);
+				$this->assertTrue(str_contains($message, 'mysql:') === false);
+				$this->assertTrue(stripos($message, 'password') === false);
+			}
+		}
+		finally {
+			foreach($saved as $name => $value) {
+				if($value === false) {
+					putenv($name);
+				}
+				else {
+					putenv($name.'='.$value);
+				}
+			}
+		}
+	}
+
 	public function testGetFieldsAndLystRequireATable()
 	{
 		$manager = new DataManagerPlain($this->mysql());

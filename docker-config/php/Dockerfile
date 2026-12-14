@@ -8,6 +8,9 @@ RUN apt-get update && apt-get install -y \
     procps \
     && docker-php-ext-install pdo pdo_mysql zip
 
+# Copy production PHP settings into the image
+COPY docker-config/php/php.ini /usr/local/etc/php/conf.d/boomstick.ini
+
 # Copy your project files into the FPM document root
 COPY . /var/www/html/
 
