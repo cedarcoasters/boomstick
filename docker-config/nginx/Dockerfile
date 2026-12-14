@@ -1,7 +1,7 @@
 FROM nginx:alpine
 
 # Copy custom Nginx config
-COPY docker-config/nginx/nginx.conf /etc/nginx/nginx.conf
+COPY docker-config/nginx/template.nginx.conf /etc/nginx/nginx.conf
 
 # Copy source code (shared with PHP-FPM)
 COPY . /var/www/html/
