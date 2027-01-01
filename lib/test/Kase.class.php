@@ -52,7 +52,7 @@ class Kase
 
 	public function assertInteger($value)
 	{
-		if((string)(integer)$value !== (string)$value) {
+		if((string)(int)$value !== (string)$value) {
 			throw new \Exception( implode(' ', array(
 				 __CLASS__.'::'.__FUNCTION__.' => '
 				,'FALSE'

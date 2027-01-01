@@ -104,7 +104,7 @@ abstract class Manager extends Struct
 					$this->setType($value);
 					break;
 
-				default;
+				default:
 					$this->{$property} = $value;
 					break;
 			}

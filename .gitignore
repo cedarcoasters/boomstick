@@ -6,4 +6,3 @@ module/*
 *.code-workspace
 *.sublime-project
 *.sublime-workspace
-grok

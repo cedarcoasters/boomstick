@@ -75,7 +75,7 @@ class Form
 		$this->method     = $method;
 		$this->action     = $action;
 		$this->enctype    = $enctype;
-		$this->security   = (integer)$security;
+		$this->security   = (int)$security;
 		$this->formValues = new \stdClass();
 
 		// \BlazePHP\Debug::printre(array(G::$request->__form_name__, $this->name));
@@ -394,7 +394,7 @@ class Form
 				break;
 
 			case 'multipart':
-			default;
+			default:
 				$s[] = ' enctype="multipart/form-data"';
 				$s[] = ' formenctype="multipart/form-data"';
 				break;
@@ -654,7 +654,7 @@ class Form
 	{
 		$s = self::input(name:$name, type:'checkbox', disabled:$disabled);
 		$s[] = ' value="'.htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8').'"';
-		if(isset($this->formValues->{$name}) && (boolean)$this->formValues->{$name} === true) {
+		if(isset($this->formValues->{$name}) && (bool)$this->formValues->{$name} === true) {
 			$s[] = ' checked="checked"';
 		}
 		$s[] = ' '.self::sanitizeAttributes($attr);
