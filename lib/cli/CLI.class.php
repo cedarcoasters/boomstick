@@ -501,7 +501,7 @@ class CLI extends Struct
 	private function _verbose($handle, $message, $runAtLevel=1, $addNewLine=true)
 	{
 
-		if((integer)$this->verboseLevel >= (integer)$runAtLevel) {
+		if((int)$this->verboseLevel >= (int)$runAtLevel) {
 
 			$this->verboseLog[date('Y-m-d H:i:s')][$this->verboseLogLineNumber][] = $message.(($addNewLine) ? "\n" : '');
 
@@ -572,11 +572,11 @@ class CLI extends Struct
 		if(isset(self::$colors['foreground'][$foreground])) {
 			$colorize[] = self::$colors['foreground'][$foreground];
 		}
-		if(isset(self::$colors['background'][$background])) {
-			$colorize[] = self::$colors['background'][$background];
+		if(isset(self::$colors['background'][$background ?? ''])) {
+			$colorize[] = self::$colors['background'][$background ?? ''];
 		}
-		if(isset(self::$colors['effect'][$effect])) {
-			$colorize[] = self::$colors['effect'][$effect];
+		if(isset(self::$colors['effect'][$effect ?? ''])) {
+			$colorize[] = self::$colors['effect'][$effect ?? ''];
 		}
 
 		if(count($colorize) <= 0) {

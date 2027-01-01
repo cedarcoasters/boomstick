@@ -24,7 +24,7 @@ class Validate
 	public static function checkMaxCharLength($value, $maxLength)
 	{
 		$vlen = strlen($value);
-		if($vlen > (integer)$maxLength) {
+		if($vlen > (int)$maxLength) {
 			throw new \ValueError('The maximum length of the code is '.$maxLength.', ['.$vlen.' submitted]');
 		}
 	}
@@ -38,7 +38,7 @@ class Validate
 
 	public static function checkGreaterThanZero($value)
 	{
-		if((integer)$value <= 0) {
+		if((int)$value <= 0) {
 			throw new \ValueError('The value cannot be zero.');
 		}
 	}

@@ -123,7 +123,7 @@ class LocalPHP
 				break;
 
 			case PHP_SESSION_NONE:
-			default;
+			default:
 				return S::STATUS_NONE;
 				break;
 		}

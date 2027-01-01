@@ -74,7 +74,7 @@ class Field extends Struct
 					$this->setType($value);
 					break;
 
-				default;
+				default:
 					$this->{$property} = $value;
 					break;
 			}
@@ -160,21 +160,21 @@ class Field extends Struct
 							return floatval(preg_replace('/[^0-9\.\-]/', '', $value));
 						};
 						$onNewFunc = function($value) {
-							return (double)$value;
+							return (float)$value;
 						};
 						break;
 
 					case 'char':
 					case 'varchar':
-						$attributes = (isset($matches[1]) && (integer)$matches > 0)
-							? 'maxlenth="'.(string)(integer)$matches[1].'"'
+						$attributes = (isset($matches[1]) && (int)$matches > 0)
+							? 'maxlenth="'.(string)(int)$matches[1].'"'
 							: null;
 						break;
 
 					case 'binary':
 					case 'varbinary':
-						$attributes = (isset($matches[1]) && (integer)$matches > 0)
-							? 'data-char-set="utf8" maxlenth="'.(string)(integer)$matches[1].'"'
+						$attributes = (isset($matches[1]) && (int)$matches > 0)
+							? 'data-char-set="utf8" maxlenth="'.(string)(int)$matches[1].'"'
 							: 'data-char-set="utf8"';
 						break;
 
@@ -202,7 +202,7 @@ class Field extends Struct
 						$attributes = 'data-picker-type="calendar"';
 						break;
 
-					default;
+					default:
 						// D::printr($matches);
 						array_shift($matches);
 						$options = (is_array($matches) && count($matches) > 0)

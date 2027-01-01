@@ -1,5 +1,5 @@
-# Use the official PHP 8.3 FPM image as the base
-FROM php:8.3-fpm
+# Use the official PHP 8.6 FPM image as the base
+FROM php:8.6-fpm
 
 # Install system dependencies and PHP extensions (e.g., for PDO/MySQL)
 RUN apt-get update && apt-get install -y \
